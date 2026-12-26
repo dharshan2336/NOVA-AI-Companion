@@ -1,45 +1,40 @@
 # NOVA AI Companion
 
-An AI-powered interactive companion integrating embedded systems, computer vision, speech recognition, and conversational AI.
+NOVA is an interactive AI companion built around an ESP32-S3 device and a laptop that handles the main AI processing. The project brings together embedded hardware, computer vision and voice interaction.
 
-## 1. Project Overview
+## Project overview
 
-NOVA AI Companion is an intelligent interactive system designed to combine an ESP32-S3-based embedded device with a laptop-hosted AI processing server.
+The device is planned to interact with a user through a camera, microphone and touch sensor. A small OLED display provides visual feedback. AI tasks such as object detection, face recognition and speech processing are handled by software running on the laptop.
 
-The system is designed to support voice interaction, object detection, face recognition, touch-based interaction, and visual emotional responses through an OLED display.
+## Project goals
 
-## 2. Project Objectives
+- Build an interactive companion using an ESP32-S3.
+- Add voice-based interaction.
+- Use a camera for object detection and face recognition.
+- Display expressions and status information on an OLED.
+- Use local storage to retain conversation-related information.
+- Connect the embedded device to a Python-based backend.
 
-- Develop an interactive AI companion using embedded hardware.
-- Integrate voice-based human-computer interaction.
-- Implement real-time object detection.
-- Explore face recognition and identification.
-- Provide visual feedback through an OLED display.
-- Maintain conversational context using local storage.
-- Integrate embedded hardware with a Python-based AI backend.
+## System setup
 
-## 3. System Architecture
+NOVA has two main parts.
 
-NOVA follows a two-part architecture:
+### Embedded device
 
-### A. Embedded Device
+The hardware unit is based on the ESP32-S3-N16R8 and is planned to use these components:
 
-The embedded module is designed around the ESP32-S3-N16R8.
-
-Components:
-- ESP32-S3-N16R8
-- ESP32-S3 camera
+- ESP32-S3-N16R8 development board
+- Camera module
 - SSD1306 OLED display
 - TTP223 touch sensor
 - INMP441 microphone
 
-### B. AI Processing Server
+### Laptop processing unit
 
-The laptop acts as the main AI processing and backend platform.
+The laptop is intended to run the backend and AI software. The technologies selected for the project include:
 
-Technologies:
-- Python
-- Flask
+- Python and Flask
+- OpenCV
 - YOLOv8
 - DeepFace
 - OpenAI Whisper
@@ -47,31 +42,26 @@ Technologies:
 - Edge-TTS
 - SQLite
 
-## 4. Planned Features
+## Planned features
 
 | Feature | Technology |
 |---|---|
 | Object detection | YOLOv8 |
 | Face recognition | DeepFace |
 | Speech recognition | Whisper |
-| Conversational AI | Ollama |
-| Text-to-speech | Edge-TTS |
-| Conversation memory | SQLite |
-| OLED expressions | SSD1306 |
-| Touch interaction | TTP223 |
+| Conversational responses | Ollama |
+| Voice output | Edge-TTS |
+| Conversation data storage | SQLite |
+| OLED display | SSD1306 |
+| Touch input | TTP223 |
 
-## 5. Working Principle
+## How it is expected to work
 
-1. The embedded device captures user interaction through its available input hardware.
-2. Input data is intended to be transferred to the laptop processing server.
-3. The Python backend processes the incoming data.
-4. AI models handle the relevant recognition or conversational task.
-5. The system generates an appropriate response.
-6. Voice and visual feedback are intended to be delivered through the laptop and embedded device.
+The ESP32-S3 device collects input from the connected hardware. The input is then sent to the laptop, where the Python backend selects the required AI module. The system prepares a response and sends the relevant output to the user through the configured audio or display interface.
 
-The exact communication protocol and data flow will be documented after reviewing the original source code.
+The exact communication method and data flow still need to be checked against the original source code.
 
-## 6. Hardware Requirements
+## Hardware
 
 - ESP32-S3-N16R8 development board
 - Compatible camera module
@@ -80,7 +70,7 @@ The exact communication protocol and data flow will be documented after reviewin
 - INMP441 microphone
 - Suitable power supply and connecting wires
 
-## 7. Software Requirements
+## Software
 
 - Python
 - Flask
@@ -92,34 +82,23 @@ The exact communication protocol and data flow will be documented after reviewin
 - Edge-TTS
 - SQLite
 
-Exact package versions and installation commands will be added after source-code inspection.
+The exact package versions and installation steps will be added after the original project files have been reviewed.
 
-## 8. Project Status
+## Current project status
 
-**Documentation status:** Initial draft.
+The README and initial architecture documents are being prepared from the available project design information. The original source code has not yet been recovered in this work session.
 
-**Original source code:** Not yet recovered for this documentation session.
+Hardware operation, software integration and end-to-end behaviour still need to be checked. The features listed above describe the intended design and are not test results.
 
-**Hardware validation:** Not yet verified.
+## Possible improvements
 
-**Software validation:** Not yet verified.
+- Improve the speed of camera and voice processing.
+- Make communication between the ESP32-S3 and laptop more reliable.
+- Improve face recognition performance.
+- Add more OLED expressions.
+- Review how conversation data is stored.
+- Explore running more functions directly on the embedded device.
 
-Features listed above describe the project design and should not be interpreted as confirmed test results.
+## Repository
 
-## 9. Future Improvements
-
-- Improve real-time interaction performance.
-- Optimize communication between the ESP32-S3 and laptop.
-- Improve face recognition reliability.
-- Add additional OLED animations and expressions.
-- Improve conversational memory management.
-- Explore standalone embedded AI processing.
-
-## 10. Repository
-
-GitHub: https://github.com/dharshan2336/NOVA-AI-Companion
-
----
-
-**NOVA AI Companion**  
-Embedded Intelligence Meets Conversational AI.
+[ N O V A - A I - C o m p a n i o n ](https://github.com/dharshan2336/NOVA-AI-Companion)

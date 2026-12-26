@@ -1,142 +1,141 @@
 # NOVA AI Companion
-## Software Architecture and Technology Stack
+## Software architecture and technology stack
 
-### 1. Introduction
+### 1. Overview
 
-NOVA is designed with a laptop-hosted Python processing environment that provides AI inference, backend coordination, and data storage. The embedded ESP32-S3 unit acts as the hardware interface.
+NOVA uses a laptop as the main AI processing unit. The laptop is intended to run the Python backend, load the AI models and store conversation data. The ESP32-S3 handles the embedded side of the project and connects the hardware inputs and display.
 
-This document describes the intended software architecture. Exact implementation details must be confirmed against the original source code.
+This document describes the planned software structure. The original source code still needs to be reviewed before the implementation details can be confirmed.
 
-### 2. Software Architecture Overview
+### 2. Main software parts
 
-The software is organized into the following logical layers:
+The software can be divided into these areas:
 
-1. Embedded device firmware
-2. Backend communication service
+1. Firmware running on the ESP32-S3
+2. Backend service on the laptop
 3. AI processing modules
-4. Conversation and data storage
-5. Output and interaction layer
+4. Conversation data storage
+5. Audio and display output
 
-### 3. Technology Stack
+### 3. Technologies
 
-| Technology | Intended role |
+| Technology | Planned use |
 |---|---|
-| Python | Main backend programming language |
-| Flask | Backend server and API routing |
+| Python | Backend programming |
+| Flask | Server and API routes |
 | OpenCV | Image and video processing |
 | Ultralytics YOLOv8 | Object detection |
 | DeepFace | Face analysis and recognition |
-| OpenAI Whisper | Speech-to-text processing |
-| Ollama | Local language-model inference |
-| Edge-TTS | Text-to-speech generation |
-| SQLite | Local structured data storage |
+| OpenAI Whisper | Speech-to-text |
+| Ollama | Local language-model responses |
+| Edge-TTS | Text-to-speech |
+| SQLite | Local data storage |
 
-### 4. Backend Service
+### 4. Flask backend
 
-Flask is intended to provide the backend service that coordinates communication and processing tasks.
+Flask is planned as the main service that connects the different software modules. It is expected to receive input, pass it to the correct module and return the result to the relevant part of the system.
 
-Expected responsibilities include:
-- Receiving input from the embedded device or client.
-- Routing requests to the appropriate processing module.
-- Managing AI model interactions.
-- Returning results to the relevant output component.
-- Handling errors and service availability.
+Its responsibilities are expected to include:
 
-The actual routes, request formats, and response schemas are not yet documented because the original backend source is not currently available.
+- Receiving data from the device or another client.
+- Sending requests to the required AI module.
+- Managing communication with the models.
+- Returning results to the output interface.
+- Reporting errors when a service or model is unavailable.
 
-### 5. AI Processing Modules
+The actual API routes, request fields and response formats have not yet been checked because the original backend files are not available at the moment.
 
-#### 5.1 Object Detection — YOLOv8
+### 5. AI modules
 
-YOLOv8 is intended to process image frames and identify objects. Detection results may include class labels, confidence scores, and bounding-box coordinates.
+#### 5.1 Object detection with YOLOv8
 
-#### 5.2 Face Analysis and Recognition — DeepFace
+YOLOv8 is planned for detecting objects in camera frames. Its output can include the object class, confidence score and bounding-box coordinates.
 
-DeepFace is intended to support face analysis and recognition functionality. The exact recognition pipeline, database, and matching thresholds must be confirmed from the implementation.
+#### 5.2 Face analysis with DeepFace
 
-#### 5.3 Speech Recognition — Whisper
+DeepFace is planned for face analysis and recognition. The recognition workflow, stored face data and matching thresholds need to be confirmed from the code.
 
-Whisper is intended to convert captured speech into text so that spoken input can be processed by the conversational system.
+#### 5.3 Speech recognition with Whisper
 
-#### 5.4 Conversational AI — Ollama
+Whisper converts captured speech into text. The recognised text can then be passed to the conversational module.
 
-Ollama is intended to provide local language-model inference. The selected model, prompt configuration, context window, and runtime settings remain to be verified.
+#### 5.4 Conversational responses with Ollama
 
-#### 5.5 Text-to-Speech — Edge-TTS
+Ollama is intended to run a language model locally on the laptop and generate responses. The model name and its settings still need to be identified.
 
-Edge-TTS is intended to convert generated text responses into speech output. Voice selection and audio playback routing must be confirmed from the original implementation.
+#### 5.5 Voice output with Edge-TTS
 
-### 6. Data Storage — SQLite
+Edge-TTS is planned to convert the generated response into speech. The selected voice and the way audio is played back need to be checked in the original implementation.
 
-SQLite is intended to provide local persistent storage for conversation-related information.
+### 6. Conversation storage with SQLite
 
-The database design has not yet been verified. Tables, fields, retention rules, and privacy controls should be documented after inspecting the original database code.
+SQLite is planned for storing conversation-related information on the laptop.
 
-### 7. Intended Processing Workflow
+The database structure has not been reviewed yet. Its tables, fields, storage location and data-retention rules will be added after the database code is available.
 
-A typical planned voice interaction may follow this sequence:
+### 7. Planned voice interaction flow
 
-1. Audio is captured by the embedded microphone or another configured audio input.
+A typical voice interaction is expected to work as follows:
+
+1. The microphone captures the user's speech.
 2. Audio is made available to the laptop processing service.
 3. Whisper converts the audio into text.
-4. The backend passes the recognized text and relevant context to Ollama.
+4. The backend sends the recognised text and any relevant context to Ollama.
 5. Ollama generates a response.
 6. Edge-TTS converts the response text into speech.
-7. The response is delivered through the configured audio output.
-8. Relevant conversation information may be stored in SQLite.
+7. The audio is played through the configured output.
+8. Relevant conversation information may be saved in SQLite.
 
-Other input workflows, such as object detection and face recognition, may invoke their respective processing modules.
+Object detection and face recognition use their own processing modules when those functions are requested.
 
-This is a conceptual workflow, not a verified execution trace.
+This sequence describes the intended workflow. It has not yet been confirmed by running the original application.
 
-### 8. Runtime and Integration Considerations
+### 8. Integration and runtime notes
 
-- Confirm compatible Python and library versions.
-- Load AI models in a controlled manner and avoid unnecessary repeated initialization.
-- Handle unavailable models and backend service failures.
-- Validate incoming image and audio data.
-- Define clear interfaces between the embedded firmware and laptop backend.
-- Avoid storing credentials or personal data in source control.
-- Apply appropriate access controls to any face-related data.
-- Keep logs useful while avoiding sensitive content.
+- Check that the Python version works with the selected packages.
+- Avoid loading the same AI model repeatedly when it can remain available in memory.
+- Handle cases where a model or backend service is unavailable.
+- Check incoming image and audio data before processing it.
+- Define the communication format between the ESP32-S3 and the laptop.
+- Keep passwords, tokens and other credentials out of the repository.
+- Restrict access to any stored face-related data.
+- Avoid writing sensitive user information to application logs.
 
-### 9. Configuration Requirements
+### 9. Configuration still needed
 
-The following configuration details remain to be established from the original project:
+These settings need to be collected from the original project:
 
 - Python version
-- Dependency versions and package list
-- Ollama model name and configuration
-- Flask host, port, and endpoint definitions
-- Device-to-server communication protocol
-- SQLite database schema and location
-- Audio input and output configuration
-- Model and media file paths
+- Package names and versions
+- Ollama model and settings
+- Flask host, port and API routes
+- Communication method between the device and laptop
+- SQLite database structure and location
+- Audio input and output settings
+- Paths used for models and media files
 
-Secrets, API credentials, and local machine-specific settings should be stored outside tracked source files.
+Credentials and settings that are specific to one computer should be kept outside the tracked source files.
 
-### 10. Verification Checklist
+### 10. Testing checklist
 
-The following checks are pending:
+The following checks are still pending:
 
-- [ ] Backend starts successfully.
-- [ ] Flask routes respond as expected.
-- [ ] Camera frames can be processed.
-- [ ] YOLOv8 inference works.
-- [ ] DeepFace workflow works.
-- [ ] Whisper transcription works.
-- [ ] Ollama produces responses.
-- [ ] Edge-TTS generates playable audio.
-- [ ] SQLite reads and writes correctly.
-- [ ] Embedded device communicates with the backend.
-- [ ] End-to-end interaction works.
+- [ ] Start the backend successfully.
+- [ ] Check that the Flask routes respond.
+- [ ] Process a camera frame.
+- [ ] Run YOLOv8 object detection.
+- [ ] Test the DeepFace workflow.
+- [ ] Transcribe audio with Whisper.
+- [ ] Generate a response with Ollama.
+- [ ] Generate and play audio with Edge-TTS.
+- [ ] Read and write data in SQLite.
+- [ ] Check communication between the ESP32-S3 and laptop.
+- [ ] Test a complete interaction from input to response.
 
-### 11. Current Status
+### 11. Current status
 
-This document records the intended software architecture based on the known project design. It does not establish that the listed modules are currently installed, integrated, or operational.
+This document records the planned software design based on the project information currently available. It does not confirm that the packages are installed or that the modules are connected and working.
 
-The original source code and runtime environment must be inspected before implementation details, dependency versions, or test results can be confirmed.
+The original source code and laptop environment need to be reviewed before adding exact versions, API details or test results.
 
----
-
-**Document status:** Initial software architecture draft.
+**Document status:** Initial software architecture documentation. Implementation details and tests are pending verification.

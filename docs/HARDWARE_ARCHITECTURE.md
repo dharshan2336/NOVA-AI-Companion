@@ -1,70 +1,70 @@
 # NOVA AI Companion
-## Hardware Architecture and Component Specifications
+## Hardware architecture and components
 
-### 1. Introduction
+### 1. Overview
 
-The NOVA hardware unit is designed around the ESP32-S3-N16R8 development board. It acts as the embedded interface between the user and the laptop-based AI processing system.
+The NOVA hardware unit is built around the ESP32-S3-N16R8 development board. It connects the physical inputs and display to the AI software running on a laptop.
 
-### 2. Main Controller
+### 2. Main controller
 
 **ESP32-S3-N16R8**
 
-Known board specifications:
+The board details recorded for this project are:
+
 - Controller: ESP32-S3
 - Flash memory: 16 MB
 - PSRAM: 8 MB
 - Wireless connectivity: Wi-Fi and Bluetooth LE
 - Camera interface support
-- GPIO-based peripheral interfacing
+- GPIO connections for external modules
 
-### 3. Hardware Components
+### 3. Components
 
-| Component | Purpose |
+| Component | Role in NOVA |
 |---|---|
 | ESP32-S3-N16R8 | Main embedded controller |
-| Camera module | Image and video capture |
-| SSD1306 OLED | Visual expressions and status |
-| TTP223 | Touch input |
-| INMP441 | Digital audio input |
+| Camera module | Captures images and video |
+| SSD1306 OLED | Displays expressions and status |
+| TTP223 | Detects touch input |
+| INMP441 | Captures digital audio |
 
-### 4. Component Descriptions
+### 4. Component details
 
-#### 4.1 ESP32-S3 Camera
+#### 4.1 Camera
 
-The camera module is intended to capture image frames for computer vision operations. Captured data can be transferred to the laptop-based processing server.
+The camera is used to capture image frames for computer vision tasks. The design sends these frames to the laptop for processing.
 
-#### 4.2 SSD1306 OLED Display
+#### 4.2 SSD1306 OLED display
 
-The OLED display provides a visual interface for NOVA.
+The OLED acts as the small visual interface on the device. It is planned to show:
 
-Planned display functions:
-- Animated facial expressions
-- Interaction status
+- Facial expressions and animations
+- Current interaction status
 - Processing indicators
 - Response feedback
 
-#### 4.3 TTP223 Touch Sensor
+#### 4.3 TTP223 touch sensor
 
-The TTP223 provides capacitive touch input. It is intended to support user interaction and trigger configured actions.
+The TTP223 is a capacitive touch sensor. It provides a touch signal to the ESP32-S3, which can be used to trigger actions configured in the firmware.
 
-#### 4.4 INMP441 Microphone
+#### 4.4 INMP441 microphone
 
-The INMP441 is a digital MEMS microphone with an I2S interface. It is intended to capture audio input for voice interaction.
+The INMP441 is a digital MEMS microphone that uses the I2S interface. It is intended to capture audio for voice interaction.
 
-### 5. Hardware Integration
+### 5. Connecting the components
 
-The components are intended to interface with the ESP32-S3 through their respective communication interfaces:
+The planned interfaces are:
 
 - Camera: ESP32-S3 camera interface
 - OLED: I2C
-- Touch sensor: Digital GPIO
+- Touch sensor: digital GPIO
 - Microphone: I2S
 
-### 6. Pin Connection Specification
+### 6. Pin connections
 
-Exact GPIO assignments are pending verification from the original NOVA source code and wiring configuration.
+The GPIO numbers have not been added yet. They need to be checked against the original firmware and the actual wiring before this table is used to build the circuit.
 
-| Component | Interface | ESP32-S3 GPIO |
+| Component pin | Interface | ESP32-S3 GPIO |
 |---|---|---|
 | OLED SDA | I2C | To be verified |
 | OLED SCL | I2C | To be verified |
@@ -73,35 +73,32 @@ Exact GPIO assignments are pending verification from the original NOVA source co
 | INMP441 WS | I2S | To be verified |
 | INMP441 SD | I2S | To be verified |
 
-### 7. Power and Electrical Considerations
+### 7. Power and wiring notes
 
-- Verify the operating voltage of every module before connecting it.
-- Confirm ESP32-S3 GPIO voltage compatibility.
-- Use a stable power supply suitable for the connected peripherals.
-- Ensure a common ground between connected modules.
-- Avoid connecting external signals beyond the board's electrical limits.
+- Check each module's operating voltage before connecting it.
+- Make sure the signals are compatible with the ESP32-S3 GPIO voltage levels.
+- Use a power supply that can handle the connected modules.
+- Connect the grounds of the modules and controller together.
+- Do not apply signals above the electrical limits of the board.
 
-### 8. Verification Status
+### 8. Items to check
 
-The component list reflects the known NOVA design.
+The component list comes from the current project design notes. These details still need confirmation:
 
-The following remain unverified:
-- Exact GPIO pin mapping
-- Actual wiring configuration
-- Power consumption
-- Camera stability
-- Microphone acquisition
-- OLED and touch integration
-- Complete hardware operation
+- GPIO pin assignments
+- Actual wiring
+- Total power consumption
+- Camera operation and stability
+- Microphone input
+- OLED display and touch response
+- Full hardware operation
 
-### 9. Future Hardware Improvements
+### 9. Possible hardware improvements
 
-- Improve enclosure design.
-- Optimize power management.
-- Improve microphone and camera placement.
-- Develop a compact integrated PCB.
-- Improve thermal and cable management.
+- Design a suitable enclosure.
+- Review power use and battery options.
+- Improve the position of the camera and microphone.
+- Consider a custom PCB to reduce wiring.
+- Plan cable routing and heat management.
 
----
-
-**Document status:** Initial hardware specification draft.
+**Document status:** Initial hardware documentation. Pin assignments and hardware tests are pending verification.

@@ -163,4 +163,4 @@ This repository is being documented against the NOVA V4 source archive. The arch
 
 ## Repository
 
-[ N O V A - A I - C o m p a n i o n ](https://github.com/dharshan2336/NOVA-AI-Companion)
+[ N O V A - A I - C o m p a n i o n ](https://github.com/dharshan2336/NOVA--Companion)

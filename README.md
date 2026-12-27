@@ -26,7 +26,7 @@ Laptop application
 | Area | Source location | Responsibility |
 |---|---|---|
 | Web API | `backend/api/routes/` | Chat, display, face, health, memory, vision and voice routes |
-| Conversation | `backend/ai/` | Ollama service and conversation context |
+| Conversation | backend modules | Ollama service and conversation context |
 | Coordination | `backend/core/` | Orchestration, state, logging and display manager |
 | Vision | `backend/vision/` | Image preparation, YOLO detection and face analysis |
 | Voice | `backend/voice/` | Speech-to-text, text-to-speech and voice pipeline |

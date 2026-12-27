@@ -158,7 +158,3 @@ The archive includes test files and a dependency checker. `data/test_results.txt
 ## Verification status
 
 The archive contains the backend modules, firmware source, dashboard and test code. It does not include a final test summary or evidence that every hardware feature has been tested on the physical device. Add test output and hardware results as those checks are completed.
-
-## Repository
-
-[GitHub repository](https://github.com/dharshan2336/NOVA-AI-Companion)

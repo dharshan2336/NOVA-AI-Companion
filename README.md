@@ -1,6 +1,6 @@
 # NOVA V4 Companion
 
-NOVA V4 is a laptop-connected companion device built around an ESP32-S3-N16R8. The embedded unit handles camera capture, microphone input and OLED status output. A Python application on the laptop provides the web API and runs the vision, voice, conversation and local storage modules.
+NOVA V4 pairs an ESP32-S3-N16R8 device with a laptop application. The board captures camera and microphone data and shows status on an OLED. The laptop runs the Flask API, processing services and local storage.
 
 ## System layout
 
@@ -38,14 +38,14 @@ Laptop application
 
 ## Hardware
 
-The firmware documentation specifies these components:
+The firmware README lists these components:
 
 - ESP32-S3-N16R8 development board
 - OV3660 camera module
 - 0.96-inch SSD1306 OLED, 128 × 64, I2C address `0x3C`
 - INMP441 digital microphone using I2S
 
-The V4 firmware documentation does not list the TTP223 touch sensor in its current pin map. The older project outline mentioned it, so it is not included here as a confirmed V4 connection.
+TTP223 appears in the earlier project outline. The V4 firmware pin map does not include it, so this README does not list it as a confirmed V4 connection.
 
 ### Pin map
 
@@ -85,27 +85,25 @@ The V4 firmware documentation does not list the TTP223 touch sensor in its curre
 ### Camera path
 
 1. The ESP32-S3 firmware captures a JPEG frame from the OV3660 camera.
-2. The HTTP client sends the frame to the laptop endpoint `/api/vision/detect`.
-3. The vision manager calls the YOLO detector.
-4. The route returns detection data and maintains the latest frame state for the dashboard.
+2. The HTTP client sends the frame to `/api/vision/detect` on the laptop.
+3. The route passes the frame to the vision manager, which calls the YOLO detector.
+4. The route returns detection data and stores the latest frame for the dashboard.
 
-The separate face API provides DeepFace analysis and face enrollment through `/api/face/analyze` and `/api/face/enroll`.
+The face API uses DeepFace for face analysis and enrollment through `/api/face/analyze` and `/api/face/enroll`.
 
-### Voice path
+### Voice paths
 
-1. The INMP441 microphone supplies audio over I2S.
-2. Firmware microphone code measures the audio level and applies voice activity checks.
-3. The firmware sends recorded audio to `/api/voice/transcribe`.
-4. The backend voice modules use Faster-Whisper for transcription.
-5. The speech output route uses Edge-TTS and the configured server audio output.
+The ESP32-S3 and laptop voice modes use separate paths.
 
-The Python voice pipeline also links microphone recording, transcription, conversation response generation and speech output for the laptop-side voice mode.
+On the ESP32-S3, the INMP441 microphone supplies audio over I2S. The firmware checks voice activity, records the audio and sends it to `/api/voice/transcribe`. The route uses Faster-Whisper and returns the transcript. The firmware reads that response and displays the transcript on the OLED.
+
+The laptop voice pipeline records audio from the laptop microphone, transcribes it with Faster-Whisper, sends the text to Ollama and plays the Edge-TTS output through Pygame.
 
 ### Conversation and local data
 
 - The chat route accepts messages through `/api/chat`.
 - `NovaBrain` connects to the configured Ollama service.
-- The context manager maintains conversation context.
+- The context manager keeps the conversation context.
 - The memory manager stores conversation and memory records in SQLite.
 
 ## Firmware layout
@@ -121,7 +119,7 @@ The Arduino sketch is `esp32/nova_main/nova_main.ino`.
 | `http_client.cpp/.h` | Wi-Fi connection, HTTP requests, retries and response parsing |
 | `system_health.cpp/.h` | Heap, PSRAM, Wi-Fi and module diagnostics |
 
-The firmware configuration specifies a QVGA camera frame, a 20 MHz camera clock, 16 kHz microphone sampling, OLED refresh throttling and periodic health logging.
+The firmware configuration sets a QVGA camera frame, a 20 MHz camera clock and 16 kHz microphone sampling. It also sets the OLED refresh interval and periodic health checks.
 
 ## Software requirements
 
@@ -133,11 +131,11 @@ The supplied `requirements.txt` lists:
 - Vision: OpenCV, Ultralytics, DeepFace, PyTorch and TorchVision
 - Testing / serial: pytest and PySerial
 
-The ESP32 sketch also requires the Adafruit SSD1306, Adafruit GFX and ArduinoJson libraries. ESP32 board-core libraries provide Wi-Fi, HTTP, camera, I2C and I2S interfaces.
+The ESP32 sketch also requires the Adafruit SSD1306, Adafruit GFX and ArduinoJson libraries. The ESP32 board core supplies the Wi-Fi, HTTP, camera, I2C and I2S interfaces.
 
 ## Run and check
 
-From the project root:
+Run these commands from the project root:
 
 ```bash
 python scripts/verify_dependencies.py
@@ -145,22 +143,22 @@ python -m unittest discover -s tests
 python run_nova.py --verify
 ```
 
-Other launcher options are available through `python run_nova.py --help`, including chat, voice, vision, face, ESP32 simulator, server and full-run modes.
+Use `python run_nova.py --help` to see the other launcher options, including chat, voice, vision, face, ESP32 simulator, server and full-run modes.
 
-The dependency checker and test files are included in the archive. The archive's `data/test_results.txt` does not contain a readable test summary, so no overall test-pass claim is made in this README. Run the commands above in the target environment and record the actual output before reporting test status.
+The archive includes test files and a dependency checker. `data/test_results.txt` contains progress dots, with no summary or exit code. Run the commands in your environment and keep their output before recording a test result.
 
 ## Setup notes
 
 1. Create a Python environment and install the packages from `requirements.txt`.
-2. Review `.env.example` and set the local service configuration required by your machine.
+2. Review `.env.example` and set the local service configuration for your machine.
 3. Install the listed Arduino libraries and select an ESP32-S3 Dev Module board with the documented flash and PSRAM settings.
-4. Review the firmware network configuration locally before flashing. Keep Wi-Fi passwords, local addresses and other private settings out of public source files.
-5. Verify each peripheral and the laptop-to-device connection on the actual hardware.
+4. Review the firmware network configuration before flashing. Keep Wi-Fi passwords, local addresses and other private settings out of public source files.
+5. Test each peripheral and the laptop-to-device connection on the actual hardware.
 
-## Current verification status
+## Verification status
 
-This repository is being documented against the NOVA V4 source archive. The archive contains implementation modules, firmware source, dashboard files and test code. The presence of those files does not, by itself, establish that every service or hardware feature has passed an operational test. Record test logs, hardware checks and end-to-end results as they are completed.
+The archive contains the backend modules, firmware source, dashboard and test code. It does not include a final test summary or evidence that every hardware feature has been tested on the physical device. Add test output and hardware results as those checks are completed.
 
 ## Repository
 
-[ N O V A - A I - C o m p a n i o n ](https://github.com/dharshan2336/NOVA--Companion)
+[GitHub repository](https://github.com/dharshan2336/NOVA-AI-Companion)

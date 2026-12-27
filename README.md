@@ -1,160 +1,167 @@
 # NOVA V4 Companion
 
-NOVA V4 pairs an ESP32-S3-N16R8 device with a laptop application. The board captures camera and microphone data and shows status on an OLED. The laptop runs the Flask API, processing services and local storage.
+NOVA V4 is a laptop-and-device companion system. The ESP32-S3-N16R8 handles camera capture, microphone input and OLED status output. A Python application on the laptop provides the Flask API, vision and face-processing modules, voice processing, conversation service, local storage and browser dashboard.
 
-## System layout
+## System overview
 
 ```text
 ESP32-S3-N16R8
   ├── OV3660 camera
   ├── INMP441 I2S microphone
   └── SSD1306 OLED
-          │
           │ Wi-Fi / HTTP
           ▼
 Laptop application
-  ├── Flask API
-  ├── Vision: YOLOv8 and DeepFace
+  ├── Flask API and dashboard
+  ├── Vision: OpenCV and YOLOv8
+  ├── Face processing: DeepFace
   ├── Voice: Faster-Whisper and Edge-TTS
   ├── Conversation: Ollama and context manager
-  ├── Local data: SQLite
-  └── HTML / CSS / JavaScript dashboard
+  └── Local storage: SQLite
 ```
 
-## Main functions in the source tree
+## Repository structure
 
-| Area | Source location | Responsibility |
-|---|---|---|
-| Web API | `backend/api/routes/` | Chat, display, face, health, memory, vision and voice routes |
-| Conversation | backend modules | Ollama service and conversation context |
-| Coordination | `backend/core/` | Orchestration, state, logging and display manager |
-| Vision | `backend/vision/` | Image preparation, YOLO detection and face analysis |
-| Voice | `backend/voice/` | Speech-to-text, text-to-speech and voice pipeline |
-| Local data | `backend/memory/` | SQLite database and memory operations |
-| Device communication | `backend/esp32/` | ESP32 monitoring and frame reception |
-| Dashboard | `frontend/` | Browser interface, styles and client-side scripts |
-| Firmware | `esp32/nova_main/` | ESP32-S3 device firmware |
-| Checks | `tests/`, `scripts/` | Automated tests and component / dependency checks |
+```text
+NOVA-V4/
+├── README.md
+├── .gitignore
+├── .env.example
+├── requirements.txt
+├── pytest.ini
+├── run_nova.py
+├── run_server.py
+├── backend/
+│   ├── api/                 # Flask routes and middleware
+│   ├── conversation/        # Ollama service and conversation context
+│   ├── core/                # Orchestration, state, logs and display manager
+│   ├── esp32/               # Device monitoring and frame receiver
+│   ├── memory/              # SQLite data access and memory manager
+│   ├── vision/              # Detection and face processing
+│   ├── voice/               # Speech recognition, synthesis and pipeline
+│   └── config.py
+├── esp32/
+│   ├── nova_main/            # Active Arduino sketch and its modules
+│   └── reference_modules/    # Separate reference implementations
+├── frontend/                # HTML, CSS and JavaScript dashboard
+├── models/                  # YOLO model weights
+├── scripts/                 # Dependency check and manual test utilities
+├── tests/                   # Automated test suite
+├── docs/                    # Architecture, API, hardware, setup and validation
+└── data/                    # Runtime data (ignored except placeholders)
+```
 
-## Hardware
+## Hardware used by the active firmware
 
-The firmware README lists these components:
-
-- ESP32-S3-N16R8 development board
-- OV3660 camera module
-- 0.96-inch SSD1306 OLED, 128 × 64, I2C address `0x3C`
-- INMP441 digital microphone using I2S
-
-TTP223 appears in the earlier project outline. The V4 firmware pin map does not include it, so this README does not list it as a confirmed V4 connection.
-
-### Pin map
-
-**OV3660 camera**
-
-| Signal | GPIO |
-|---|---:|
-| XCLK | 15 |
-| SIOD / SDA | 4 |
-| SIOC / SCL | 5 |
-| D7 / D6 / D5 / D4 | 16 / 17 / 18 / 12 |
-| D3 / D2 / D1 / D0 | 10 / 8 / 9 / 11 |
-| VSYNC | 6 |
-| HREF | 7 |
-| PCLK | 13 |
-
-**SSD1306 OLED**
-
-| Signal | GPIO / value |
-|---|---:|
-| SDA | 2 |
-| SCL | 1 |
-| I2C address | `0x3C` |
-
-**INMP441 microphone**
-
-| Signal | GPIO / value |
-|---|---:|
-| WS / LRCLK | 42 |
-| SCK / BCLK | 41 |
-| SD / DIN | 40 |
-| L/R | GND (left channel) |
-| Audio format | 16 kHz, 16-bit PCM |
-
-## Data flow
-
-### Camera path
-
-1. The ESP32-S3 firmware captures a JPEG frame from the OV3660 camera.
-2. The HTTP client sends the frame to `/api/vision/detect` on the laptop.
-3. The route passes the frame to the vision manager, which calls the YOLO detector.
-4. The route returns detection data and stores the latest frame for the dashboard.
-
-The face API uses DeepFace for face analysis and enrollment through `/api/face/analyze` and `/api/face/enroll`.
-
-### Voice paths
-
-The ESP32-S3 and laptop voice modes use separate paths.
-
-On the ESP32-S3, the INMP441 microphone supplies audio over I2S. The firmware checks voice activity, records the audio and sends it to `/api/voice/transcribe`. The route uses Faster-Whisper and returns the transcript. The firmware reads that response and displays the transcript on the OLED.
-
-The laptop voice pipeline records audio from the laptop microphone, transcribes it with Faster-Whisper, sends the text to Ollama and plays the Edge-TTS output through Pygame.
-
-### Conversation and local data
-
-- The chat route accepts messages through `/api/chat`.
-- `NovaBrain` connects to the configured Ollama service.
-- The context manager keeps the conversation context.
-- The memory manager stores conversation and memory records in SQLite.
-
-## Firmware layout
-
-The Arduino sketch is `esp32/nova_main/nova_main.ino`.
-
-| File | Responsibility |
+| Part | Purpose |
 |---|---|
-| `nova_main.ino` | Main loop and coordination of device tasks |
-| `camera_init.cpp/.h` | OV3660 setup, JPEG checks and camera recovery |
-| `mic_capture.cpp/.h` | INMP441 I2S capture, RMS level checks and voice activity detection |
-| `oled_display.cpp/.h` | SSD1306 expressions, status text and display refresh |
-| `http_client.cpp/.h` | Wi-Fi connection, HTTP requests, retries and response parsing |
-| `system_health.cpp/.h` | Heap, PSRAM, Wi-Fi and module diagnostics |
+| ESP32-S3-N16R8 | Embedded controller (16 MB flash, 8 MB PSRAM) |
+| OV3660 | Camera input |
+| SSD1306 128 × 64 OLED | Device expressions and status |
+| INMP441 | Digital I2S microphone |
 
-The firmware configuration sets a QVGA camera frame, a 20 MHz camera clock and 16 kHz microphone sampling. It also sets the OLED refresh interval and periodic health checks.
+The current active firmware pin assignments are documented in [Hardware and pin map](docs/hardware-and-pin-map.md). TTP223 appears in earlier design notes but is not configured by the active V4 sketch.
 
-## Software requirements
+## Software prerequisites
 
-The supplied `requirements.txt` lists:
+- Python 3.10 or newer (use a version supported by the installed PyTorch and DeepFace packages).
+- Ollama installed and running locally, with the configured model downloaded.
+- Arduino IDE 2.x and the Espressif ESP32 board package for firmware work.
+- A working camera, microphone and speaker on the laptop for laptop-only voice and vision tests.
 
-- Python packages: Flask, Requests and python-dotenv
-- Conversation service: Ollama
-- Voice: Faster-Whisper, Edge-TTS, Pygame, sounddevice and SciPy
-- Vision: OpenCV, Ultralytics, DeepFace, PyTorch and TorchVision
-- Testing / serial: pytest and PySerial
+## Laptop setup
 
-The ESP32 sketch also requires the Adafruit SSD1306, Adafruit GFX and ArduinoJson libraries. The ESP32 board core supplies the Wi-Fi, HTTP, camera, I2C and I2S interfaces.
+Run these commands from the repository root.
 
-## Run and check
+### 1. Create a virtual environment
 
-Run these commands from the project root:
+Windows PowerShell:
+
+```powershell
+py -3.10 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Ubuntu / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Install Python packages
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+PyTorch installation can vary by operating system and GPU. When installing a CUDA-enabled build, follow the current PyTorch installation selector, then install the remaining requirements.
+
+### 3. Configure environment values
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell use `Copy-Item .env.example .env`. Edit `.env` and set a new random `SECRET_KEY`. Keep `.env` local; it is ignored by Git.
+
+### 4. Start Ollama
+
+Make sure the Ollama service is running, then download the model specified in `.env` (default: `gemma3:1b`):
+
+```bash
+ollama pull gemma3:1b
+```
+
+### 5. Verify and launch
 
 ```bash
 python scripts/verify_dependencies.py
-python -m unittest discover -s tests
+pytest
 python run_nova.py --verify
+python run_server.py
 ```
 
-Use `python run_nova.py --help` to see the other launcher options, including chat, voice, vision, face, ESP32 simulator, server and full-run modes.
+Open `http://127.0.0.1:5000/` for the dashboard. For launcher modes and API routes, see [Setup and flashing](docs/setup-and-flashing.md) and [API reference](docs/api-reference.md).
 
-The archive includes test files and a dependency checker. `data/test_results.txt` contains progress dots, with no summary or exit code. Run the commands in your environment and keep their output before recording a test result.
+## ESP32 firmware setup
 
-## Setup notes
+1. Open `esp32/nova_main/nova_main.ino` in Arduino IDE.
+2. Copy `esp32/nova_main/config.h.example` to `esp32/nova_main/config.h`.
+3. Edit the local `config.h` with your 2.4 GHz Wi-Fi SSID, Wi-Fi password and laptop IPv4 address. Do not commit this file.
+4. Install Adafruit SSD1306, Adafruit GFX and ArduinoJson libraries.
+5. Select **ESP32S3 Dev Module**, 16 MB flash and OPI PSRAM.
+6. Build, flash and verify each peripheral on the actual hardware.
 
-1. Create a Python environment and install the packages from `requirements.txt`.
-2. Review `.env.example` and set the local service configuration for your machine.
-3. Install the listed Arduino libraries and select an ESP32-S3 Dev Module board with the documented flash and PSRAM settings.
-4. Review the firmware network configuration before flashing. Keep Wi-Fi passwords, local addresses and other private settings out of public source files.
-5. Test each peripheral and the laptop-to-device connection on the actual hardware.
+Detailed steps are in [Setup and flashing](docs/setup-and-flashing.md).
 
-## Verification status
+## Test commands
 
-The archive contains the backend modules, firmware source, dashboard and test code. It does not include a final test summary or evidence that every hardware feature has been tested on the physical device. Add test output and hardware results as those checks are completed.
+```bash
+pytest                         # automated test suite
+python run_nova.py --verify    # dependency check
+python run_nova.py --chat      # terminal chat mode
+python run_nova.py --voice     # laptop microphone / speaker mode
+python run_nova.py --vision    # synthetic vision check
+python run_nova.py --face      # synthetic face-processing check
+python run_nova.py --esp32     # ESP32 simulator check
+python run_nova.py --server    # Flask server and dashboard
+python run_nova.py --full      # end-to-end orchestrator turn
+```
+
+Test results depend on the local environment, installed models, hardware and network. No passing result is claimed until the relevant command has been run successfully. See [Validation](docs/validation.md).
+
+## Security and data handling
+
+- Never commit `.env`, `esp32/nova_main/config.h`, passwords, API tokens or private network settings.
+- Keep personal face images and runtime databases out of the repository; the `data/` runtime paths are ignored.
+- The Flask development fallback secret is not suitable for deployment. Set a unique `SECRET_KEY` in `.env`.
+- Restrict access to the laptop server and stored personal data on trusted networks.
+
+## Current implementation notes
+
+- The active firmware is `esp32/nova_main/nova_main.ino`; files under `esp32/reference_modules/` are separate reference code and are not compiled by that sketch.
+- The default YOLOv8n weights are downloaded by Ultralytics on first use; custom weights can be placed in `models/` and selected with `YOLO_MODEL`.
+- The firmware configuration template contains the pin map but placeholder network values.
+- Hardware operation and full end-to-end behaviour still need to be verified on the target setup.

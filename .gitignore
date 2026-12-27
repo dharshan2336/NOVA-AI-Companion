@@ -1,0 +1,37 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+esp32/nova_main/config.h
+**/config.local.h
+
+# Runtime databases, logs, frames and private face data
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.log
+data/frames/*
+!data/.gitkeep
+data/known_faces/*
+!data/known_faces/.gitkeep
+
+# Local audio/video captures and editor files
+*.wav
+*.mp3
+*.mp4
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

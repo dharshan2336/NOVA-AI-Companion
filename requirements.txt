@@ -1,0 +1,25 @@
+# NOVA V4 Companion — Python dependencies
+flask>=3.0.0
+flask-cors>=4.0.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# Conversation and voice
+faster-whisper>=1.0.0
+edge-tts>=6.1.0
+pygame>=2.5.0
+sounddevice>=0.4.6
+scipy>=1.10.0
+
+# Vision and face processing
+numpy>=1.24.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+ultralytics>=8.0.0
+deepface>=0.0.79
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Tests and serial utilities
+pytest>=7.4.0
+pyserial>=3.5
